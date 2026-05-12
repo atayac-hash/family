@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Règles de vie commune – Famille Tayac</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500&display=swap');
+  * { margin:0; padding:0; box-sizing:border-box; }
+  :root {
+    --ink:#1a1a2e; --warm:#f5f0e8; --accent:#c17d3c;
+    --muted:#8a8070; --border:#d4cabb;
+    --teen1:#e8f0da; --teen2:#dae8f0; --teen3:#f0e2da; --toute:#f0daf0;
+  }
+  body { font-family:'DM Sans',sans-serif; background:var(--warm); color:var(--ink); padding:2rem; }
+  .container { max-width:860px; margin:0 auto; }
+  header { text-align:center; margin-bottom:2.5rem; padding-bottom:1.5rem; border-bottom:2px solid var(--border); }
+  header h1 { font-family:'Playfair Display',serif; font-size:2rem; }
+  header p { color:var(--muted); font-size:.9rem; margin-top:.4rem; }
+  .legend { display:flex; flex-wrap:wrap; gap:.6rem; margin-bottom:2rem; background:white; padding:1rem 1.2rem; border-radius:10px; border:1px solid var(--border); }
+  .legend-title { font-size:.75rem; font-weight:500; color:var(--muted); text-transform:uppercase; letter-spacing:.5px; width:100%; margin-bottom:.3rem; }
+  .badge { display:inline-flex; align-items:center; gap:.35rem; font-size:.78rem; font-weight:500; padding:.3rem .75rem; border-radius:20px; cursor:pointer; transition:opacity .2s,transform .1s; user-select:none; }
+  .badge:hover { transform:scale(1.03); }
+  .badge.all { background:var(--toute); color:#7a3d7a; border:1px solid #c9a0c9; }
+  .badge.m17 { background:var(--teen1); color:#3d5c1a; border:1px solid #9ab870; }
+  .badge.g14-l15 { background:var(--teen2); color:#1a3d5c; border:1px solid #7aaed4; }
+  .badge.r13 { background:var(--teen3); color:#5c2a1a; border:1px solid #d49070; }
+  .badge.inactive { opacity:.35; }
+  .section { margin-bottom:1.8rem; background:white; border-radius:12px; overflow:hidden; border:1px solid var(--border); box-shadow:0 2px 8px rgba(0,0,0,.04); }
+  .section-header { display:flex; align-items:center; gap:.7rem; padding:1rem 1.4rem; background:var(--ink); color:white; cursor:pointer; user-select:none; }
+  .section-header .icon { font-size:1.2rem; }
+  .section-header h2 { font-family:'Playfair Display',serif; font-size:1.05rem; font-weight:600; flex:1; }
+  .section-header .toggle { font-size:.9rem; opacity:.6; transition:transform .25s; }
+  .section-header.open .toggle { transform:rotate(180deg); }
+  .section-body { padding:.8rem 0; display:none; }
+  .section-body.open { display:block; }
+  .rule { display:flex; align-items:flex-start; gap:1rem; padding:.75rem 1.4rem; border-bottom:1px solid #f0ece4; transition:background .15s; }
+  .rule:last-child { border-bottom:none; }
+  .rule:hover { background:#faf8f4; }
+  .rule-badges { display:flex; flex-wrap:wrap; gap:.3rem; min-width:130px; }
+  .rule-badge { font-size:.68rem; font-weight:600; padding:.18rem .5rem; border-radius:12px; white-space:nowrap; }
+  .rule-badge.all { background:var(--toute); color:#7a3d7a; }
+  .rule-badge.m17 { background:var(--teen1); color:#3d5c1a; }
+  .rule-badge.g14-l15 { background:var(--teen2); color:#1a3d5c; }
+  .rule-badge.r13 { background:var(--teen3); color:#5c2a1a; }
+  .rule-content { flex:1; }
+  .rule-content strong { font-size:.88rem; font-weight:500; display:block; color:var(--ink); }
+  .rule-content em { font-size:.78rem; color:var(--muted); font-style:normal; display:block; margin-top:.15rem; }
+  .note-box { margin:.8rem 1.4rem; padding:.8rem 1rem; background:#fffdf7; border-left:3px solid var(--accent); border-radius:0 6px 6px 0; }
+  .editable-note { width:100%; border:none; background:transparent; font-family:'DM Sans',sans-serif; font-size:.8rem; color:var(--muted); resize:none; outline:none; cursor:text; min-height:2rem; }
+  .footer { text-align:center; margin-top:2.5rem; padding:1.2rem; border-top:1px solid var(--border); font-size:.78rem; color:var(--muted); }
+  .print-btn { display:inline-flex; align-items:center; gap:.5rem; margin-top:1rem; padding:.6rem 1.4rem; background:var(--ink); color:white; border:none; border-radius:8px; font-family:'DM Sans',sans-serif; font-size:.82rem; cursor:pointer; }
+  .hidden-rule { display:none !important; }
+  @media print { .legend,.print-btn,.section-header .toggle { display:none; } .section-body { display:block !important; } body { padding:0; } }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <h1>Règles de vie commune</h1>
+  <p>Famille Tayac - Chastanet · À co-construire ensemble · Version du <span id="date"></span></p>
+</header>
+
+<div class="legend">
+  <div class="legend-title">Filtrer par palier d'âge (clic pour activer / désactiver)</div>
+  <span class="badge all" data-group="all" onclick="toggleGroup('all')">🟣 Tous</span>
+  <span class="badge m17" data-group="m17" onclick="toggleGroup('m17')">🟢 Margaux 17 ans</span>
+  <span class="badge g14-l15" data-group="g14-l15" onclick="toggleGroup('g14-l15')">🔵 Gabrielle 15 / Lou 15 ans</span>
+  <span class="badge r13" data-group="r13" onclick="toggleGroup('r13')">🟠 Raphaël 14 ans</span>
+</div>
+
+<div class="section" id="s1">
+  <div class="section-header open" onclick="toggleSection('s1')">
+    <span class="icon">📱</span><h2>Temps d'écran &amp; téléphone</h2><span class="toggle">▼</span>
+  </div>
+  <div class="section-body open">
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>Pas de téléphone à table</strong><em>Repas = moment de présence. Les téléphones restent dans les chambres ou dans un bac commun.</em></div></div>
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>Téléphones en charge hors des chambres la nuit</strong><em>Station de recharge dans le couloir : à partir de 20h30 pour les enfants, 22h pour les adultes.</em></div></div>
+    <div class="rule" data-groups="r13"><div class="rule-badges"><span class="rule-badge r13">Raphaël 14</span></div><div class="rule-content"><strong>1h d'écrans loisirs/jour en semaine, 3h le week-end</strong><em>Hors devoirs. Contrôle parental activé.</em></div></div>
+    <div class="rule" data-groups="g14-l15"><div class="rule-badges"><span class="rule-badge g14-l15">Gabrielle 15 / Lou 15</span></div><div class="rule-content"><strong>1h d'écrans loisirs/jour en semaine, 3h le week-end</strong><em>Hors devoirs. Liberté accrue en contrepartie d'une gestion responsable.</em></div></div>
+    <div class="rule" data-groups="m17"><div class="rule-badges"><span class="rule-badge m17">Margaux 17</span></div><div class="rule-content"><strong>Gestion autonome du temps d'écran</strong><em>Seule règle : ne pas empiéter sur les devoirs, le sommeil ou la vie familiale.</em></div></div>
+    <div class="note-box"><textarea class="editable-note" rows="2" placeholder="Note de la famille (cliquez pour écrire)…">À ajuster ensemble lors du premier conseil de famille.</textarea></div>
+  </div>
+</div>
+
+<div class="section" id="s2">
+  <div class="section-header" onclick="toggleSection('s2')">
+    <span class="icon">🚶</span><h2>Sorties &amp; autonomie</h2><span class="toggle">▼</span>
+  </div>
+  <div class="section-body">
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>On prévient toujours avant de sortir</strong><em>Destination, avec qui, retour prévu. Sécurité partagée, pas contrôle.</em></div></div>
+    <div class="rule" data-groups="r13"><div class="rule-badges"><span class="rule-badge r13">Raphaël 14</span></div><div class="rule-content"><strong>Sorties en semaine : 19h (hors activités). Week-end : 23h</strong><em>Sortie avec des amis : accord parental 24h à l'avance.</em></div></div>
+    <div class="rule" data-groups="g14-l15"><div class="rule-badges"><span class="rule-badge g14-l15">Gabrielle 15</span></div><div class="rule-content"><strong>Sorties en semaine : 19h (hors activités). Week-end : minuit</strong><em>Retour tardif exceptionnel : message en temps réel + accord explicite.</em></div></div>
+    <div class="rule" data-groups="g14-l15"><div class="rule-badges"><span class="rule-badge g14-l15">Lou 15 (bientôt 16)</span></div><div class="rule-content"><strong>Sorties en semaine : 19h (hors activités). Week-end : 1h du matin</strong><em>Retour tardif exceptionnel : message en temps réel + accord explicite.</em></div></div>
+    <div class="rule" data-groups="m17"><div class="rule-badges"><span class="rule-badge m17">Margaux 17</span></div><div class="rule-content"><strong>Sorties en semaine : 19h (hors activités). Week-end : 2h du matin</strong><em>En contrepartie : message à l'arrivée et au retour. Confiance = transparence.</em></div></div>
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>Une nuit chez un ami = accord parental la veille</strong><em>Pas de décision de dernière minute.</em></div></div>
+    <div class="note-box"><textarea class="editable-note" rows="2" placeholder="Note de la famille…"></textarea></div>
+  </div>
+</div>
+
+<div class="section" id="s3">
+  <div class="section-header" onclick="toggleSection('s3')">
+    <span class="icon">🍽️</span><h2>À table</h2><span class="toggle">▼</span>
+  </div>
+  <div class="section-body">
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>On mange ensemble quand on est présents</strong><em>Non-négociable sauf activité prévue à l'avance. On prévient avant 17h.</em></div></div>
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>On goûte avant de refuser</strong><em>Pas d'obligation de tout manger. Les vraies aversions et allergies sont respectées.</em></div></div>
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>Ton respectueux à table</strong><em>On ne coupe pas la parole, pas d'insultes, pas de moqueries. Même règle pour les adultes.</em></div></div>
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>On débarrasse son couvert et on participe pour le reste</strong><em>Table entièrement débarrassée, vaisselle au lave-vaisselle ou propre, plans de travail rangés.</em></div></div>
+    <div class="note-box"><textarea class="editable-note" rows="2" placeholder="Note de la famille…"></textarea></div>
+  </div>
+</div>
+
+<div class="section" id="s4">
+  <div class="section-header" onclick="toggleSection('s4')">
+    <span class="icon">🧹</span><h2>Participation aux corvées</h2><span class="toggle">▼</span>
+  </div>
+  <div class="section-body">
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>Principe : chacun contribue selon ses capacités</strong><em>Équité, pas égalité. Plus on est grand, plus on participe.</em></div></div>
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge r13">Raphaël 14</span><span class="rule-badge g14-l15">Gabrielle 15</span><span class="rule-badge g14-l15">Lou 15</span><span class="rule-badge m17">Margaux 17</span></div><div class="rule-content"><strong>Rotation hebdomadaire : lave-vaisselle &amp; poubelles</strong><em>Planning affiché sur le frigo. Chacun tourne à tour de rôle sur la semaine — sans distinction.</em></div></div>
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>Chambre rangée avant de partir le week-end</strong><em>Lit fait, affaires ramassées rangées ou au sale, poubelle vidée.</em></div></div>
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>On ne fait pas faire sa corvée par un autre</strong><em>Sauf accord explicite et réciprocité validée par les adultes.</em></div></div>
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Bien vivre ensemble</span></div><div class="rule-content"><strong>La poubelle de la cuisine est pleine → je la vide et remets un sac</strong><em>On ne laisse pas pour "le suivant".</em></div></div>
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Bien vivre ensemble</span></div><div class="rule-content"><strong>Du linge propre m'attend → je le range</strong><em>Le linge plié ne reste pas indéfiniment dehors.</em></div></div>
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Bien vivre ensemble</span></div><div class="rule-content"><strong>Je mange, je range : pas de vaisselle sale dans les chambres</strong><em>Assiettes, verres et couverts retournent à la cuisine après usage.</em></div></div>
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Bien vivre ensemble</span></div><div class="rule-content"><strong>J'utilise une casserole ou une poêle → je la lave</strong><em>Au lave-vaisselle si de la place, à la main sinon. On ne laisse pas traîner.</em></div></div>
+    <div class="note-box"><textarea class="editable-note" rows="2" placeholder="Note de la famille… (ex: planning affiché sur le frigo)"></textarea></div>
+  </div>
+</div>
+
+<div class="section" id="s5">
+  <div class="section-header" onclick="toggleSection('s5')">
+    <span class="icon">📚</span><h2>École &amp; devoirs</h2><span class="toggle">▼</span>
+  </div>
+  <div class="section-body">
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>Les devoirs avant les écrans ou les sorties</strong><em>Organisation personnelle libre à l'intérieur de cette règle.</em></div></div>
+    <div class="rule" data-groups="r13 g14-l15 m17"><div class="rule-badges"><span class="rule-badge r13">Raphaël 14</span><span class="rule-badge g14-l15">Gabrielle 15</span><span class="rule-badge g14-l15">Lou 15</span><span class="rule-badge m17">Margaux 17</span></div><div class="rule-content"><strong>Droit de regard sur l'ENT jusqu'à l'obtention du bac</strong><em>Suivi de l'emploi du temps, des devoirs et des notes. Pas de surveillance hostile — un filet de sécurité commun.</em></div></div>
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>Les problèmes scolaires ne se cachent pas</strong><em>Mauvaise note, conflit, retard — on en parle. Pas de punition pour avoir dit la vérité.</em></div></div>
+    <div class="note-box"><textarea class="editable-note" rows="2" placeholder="Note de la famille…"></textarea></div>
+  </div>
+</div>
+
+<div class="section" id="s6">
+  <div class="section-header" onclick="toggleSection('s6')">
+    <span class="icon">🤝</span><h2>Respect &amp; vie commune</h2><span class="toggle">▼</span>
+  </div>
+  <div class="section-body">
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>On est levé pour 11h</strong><em>Les week-ends et vacances permettent de récupérer — pas de s'isoler. 11h, c'est la limite.</em></div></div>
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>Pas de journée entière enfermé dans sa chambre ou dans son lit</strong><em>Besoin de calme ou de solitude, c'est normal. Une journée coupé du reste de la famille, non. On est présents ensemble.</em></div></div>
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>On frappe avant d'entrer dans une chambre</strong><em>Adultes inclus. L'intimité est un droit, pas un privilège.</em></div></div>
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>Les affaires des autres ne s'empruntent pas sans demander</strong><em>Vêtements, chargeurs, matériel. On demande, on remercie, on rend en bon état.</em></div></div>
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>Pas d'insultes, pas de moqueries, pas de violence physique</strong><em>La règle la plus non-négociable de toutes.</em></div></div>
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>On peut être fâché avec quelqu'un — on doit rester respectueux</strong><em>Les sentiments sont libres. Les comportements ont des limites.</em></div></div>
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>Bruit et espaces communs se partagent</strong><em>Musique forte = casque. Silence dans les parties communes après 22h.</em></div></div>
+    <div class="note-box"><textarea class="editable-note" rows="2" placeholder="Note de la famille…"></textarea></div>
+  </div>
+</div>
+
+<div class="section" id="s7">
+  <div class="section-header" onclick="toggleSection('s7')">
+    <span class="icon">👨‍👩‍👧</span><h2>Engagements des adultes envers les enfants</h2><span class="toggle">▼</span>
+  </div>
+  <div class="section-body">
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>Les adultes appliquent les mêmes règles qu'ils imposent</strong><em>Téléphone à table, ton respectueux, cohérence. On ne demande pas ce qu'on ne fait pas.</em></div></div>
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>Les disputes d'adultes ne se font pas devant les enfants</strong><em>Les désaccords entre Arnaud et Audrey se règlent entre eux, hors présence des enfants.</em></div></div>
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>Chaque enfant a droit à un moment individuel régulier avec son parent</strong><em>Un café, une balade, un trajet. La présence compte plus que la durée.</em></div></div>
+    <div class="rule" data-groups="all"><div class="rule-badges"><span class="rule-badge all">Tous</span></div><div class="rule-content"><strong>Les règles peuvent évoluer — on en parle en conseil de famille</strong><em>Ce document grandit avec vous. Il n'est pas gravé dans le marbre.</em></div></div>
+    <div class="note-box"><textarea class="editable-note" rows="2" placeholder="Note de la famille…"></textarea></div>
+  </div>
+</div>
+
+<div class="footer">
+  <p>Document de travail · À co-construire et valider ensemble</p>
+  <button class="print-btn" onclick="window.print()">🖨️ Imprimer / Sauvegarder en PDF</button>
+</div>
+</div>
+
+<script>
+  document.getElementById('date').textContent = new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  const activeGroups = new Set(['all','m17','g14-l15','r13']);
+  function toggleGroup(g) {
+    const b = document.querySelector('.badge[data-group="'+g+'"]');
+    if(activeGroups.has(g)){activeGroups.delete(g);b.classList.add('inactive');}
+    else{activeGroups.add(g);b.classList.remove('inactive');}
+    filterRules();
+  }
+  function filterRules() {
+    document.querySelectorAll('.rule').forEach(r=>{
+      const groups=r.dataset.groups.split(' ');
+      r.classList.toggle('hidden-rule',!groups.some(g=>activeGroups.has(g)));
+    });
+  }
+  function toggleSection(id) {
+    const s=document.getElementById(id);
+    s.querySelector('.section-header').classList.toggle('open');
+    s.querySelector('.section-body').classList.toggle('open');
+  }
+</script>
+</body>
+</html>
